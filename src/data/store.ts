@@ -107,22 +107,3 @@ export const toSafeUser = (user: User): SafeUser => {
   const { password: _password, ...safeUser } = user;
   return safeUser;
 };
-
-export const resetStore = (): void => {
-  users.length = 0;
-  users.push(...initialUsers.map((item) => ({ ...item })));
-
-  categories.length = 0;
-  categories.push(...initialCategories.map((item) => ({ ...item })));
-
-  tickets.length = 0;
-  tickets.push(...initialTickets.map((item) => ({ ...item })));
-
-  comments.length = 0;
-  comments.push(...initialComments.map((item) => ({ ...item })));
-
-  ticketHistory.length = 0;
-  ticketHistory.push(...initialHistory.map((item) => ({ ...item })));
-
-  revokedTokens.length = 0;
-};
