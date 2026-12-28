@@ -9,3 +9,9 @@
 - **Separating `app.ts` and `server.ts`:** `app.ts` defines Express routes and middleware without opening a network port. `server.ts` starts the HTTP listener. This allows Supertest to test `app` directly in automated tests without port conflicts.
 - **Environment Configuration (`src/config/env.ts`):** Centralizes `process.env` lookups with type conversion (`PORT` as `number`) and startup validation so missing secrets fail immediately at boot instead of mid-request.
 ```
+
+## Step 2 — Core Error Handling, Response Format & Logger
+- **`AppError` (`src/utils/AppError.ts`):** Extends JavaScript's `Error` class to attach an HTTP `statusCode` (`400`, `401`, `403`, `404`) to operational errors.
+- **`asyncHandler` (`src/utils/asyncHandler.ts`):** Wraps async controllers in a `try/catch` block and passes any error to `next(error)` so Express never crashes on rejected promises.
+- **`sendSuccess` (`src/utils/response.ts`):** Standardizes all successful responses to `{ success: true, message, data?, meta? }`.
+- **`notFoundHandler` & `errorHandler` (`src/middleware/errorHandler.ts`):** Catches unknown routes (`404`), malformed JSON (`400`), and `AppError` instances centrally without exposing stack traces to clients.

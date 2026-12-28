@@ -1,14 +1,21 @@
 import express, { Application, Request, Response } from "express";
+import { requestLogger } from "./middleware/requestLogger";
+import { notFoundHandler, errorHandler } from "./middleware/errorHandler";
+import { sendSuccess } from "./utils/response";
 
 const app: Application = express();
 
+// 1. Parse incoming JSON bodies & log every request
 app.use(express.json());
+app.use(requestLogger);
 
+// 2. Root check route
 app.get("/", (_req: Request, res: Response) => {
-  res.status(200).json({
-    success: true,
-    message: "Service Desk Management System API is running",
-  });
+  sendSuccess(res, 200, "Service Desk Management System API is running");
 });
+
+// 3. Catch unknown routes (404) & handle all errors centrally (must be last)
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
