@@ -1,0 +1,93 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  customer
+  agent
+  admin
+}
+
+enum TicketStatus {
+  open
+  in_progress
+  resolved
+  closed
+}
+
+enum TicketPriority {
+  low
+  medium
+  high
+}
+
+model User {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  name         String
+  email        String   @unique
+  passwordHash String
+  phone        String?
+  role         UserRole @default(customer)
+
+  ticketsCreated  Ticket[]        @relation("TicketCustomer")
+  ticketsAssigned Ticket[]        @relation("TicketAgent")
+  comments        Comment[]
+  statusChanges   TicketHistory[] @relation("StatusChangedBy")
+}
+
+model Category {
+  id   String @id @default(auto()) @map("_id") @db.ObjectId
+  name String @unique
+
+  tickets Ticket[]
+}
+
+model Ticket {
+  id          String         @id @default(auto()) @map("_id") @db.ObjectId
+  subject     String
+  description String
+  status      TicketStatus   @default(open)
+  priority    TicketPriority @default(medium)
+
+  categoryId String   @db.ObjectId
+  category   Category @relation(fields: [categoryId], references: [id])
+
+  customerId String @db.ObjectId
+  customer   User   @relation("TicketCustomer", fields: [customerId], references: [id])
+
+  assignedAgentId String? @db.ObjectId
+  assignedAgent   User?   @relation("TicketAgent", fields: [assignedAgentId], references: [id])
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  comments Comment[]
+  history  TicketHistory[]
+}
+
+model Comment {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  ticketId   String   @db.ObjectId
+  ticket     Ticket   @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  userId     String   @db.ObjectId
+  user       User     @relation(fields: [userId], references: [id])
+  message    String
+  isInternal Boolean  @default(false)
+  createdAt  DateTime @default(now())
+}
+
+model TicketHistory {
+  id             String        @id @default(auto()) @map("_id") @db.ObjectId
+  ticketId       String        @db.ObjectId
+  ticket         Ticket        @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  changedById    String        @db.ObjectId
+  changedBy      User          @relation("StatusChangedBy", fields: [changedById], references: [id])
+  previousStatus TicketStatus?
+  newStatus      TicketStatus
+  changedAt      DateTime      @default(now())
+}

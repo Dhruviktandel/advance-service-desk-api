@@ -1,18 +1,42 @@
 # Advanced Service Desk Management System API
 
-A RESTful Service Desk Management System API built with **Node.js**, **Express.js**, and **TypeScript**, using in-memory data storage.
+A REST API built with Node.js, Express, and TypeScript. Data is stored in MongoDB through Prisma ORM 6.19.3.
 
-> **Storage Note:** Because this project uses in-memory TypeScript arrays, restarting the server resets all data back to its initial seed state.
+## Tech stack
 
-## Tech Stack
+- Node.js, Express, and TypeScript
+- MongoDB Atlas
+- Prisma ORM 6.19.3
+- dotenv and bcryptjs
 
-- Node.js & Express.js
-- TypeScript
-- dotenv
+## Getting started
 
-## Getting Started
+1. Install dependencies:
 
-1. **Install dependencies:**
    ```bash
    npm install
    ```
+
+2. Create a local `.env` file using `.env.example` as a guide. Set your Atlas connection string in `DATABASE_URL` and set a private `JWT_SECRET`. Never commit `.env`.
+
+3. Sync the Prisma schema with MongoDB:
+
+   ```bash
+   npx prisma db push
+   ```
+
+4. Add development seed records:
+
+   ```bash
+   npx prisma db seed
+   ```
+
+   The seed creates example users with the development password `Password123!`. Do not use that password for a real account.
+
+5. Start the server:
+
+   ```bash
+   npm run dev
+   ```
+
+The database and Prisma foundation are set up. The six service desk API modules are still to be implemented.
