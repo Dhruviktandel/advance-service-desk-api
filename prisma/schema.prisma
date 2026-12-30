@@ -91,3 +91,9 @@ model TicketHistory {
   newStatus      TicketStatus
   changedAt      DateTime      @default(now())
 }
+
+model RevokedToken {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  tokenId   String   @unique
+  revokedAt DateTime @default(now())
+}

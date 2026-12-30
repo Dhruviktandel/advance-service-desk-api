@@ -1,6 +1,7 @@
 import express, { Application, Request, Response } from "express";
 import { requestLogger } from "./middleware/requestLogger";
 import { notFoundHandler, errorHandler } from "./middleware/errorHandler";
+import authRoutes from "./routes/auth.routes";
 import { sendSuccess } from "./utils/response";
 
 const app: Application = express();
@@ -13,6 +14,8 @@ app.use(requestLogger);
 app.get("/", (_req: Request, res: Response) => {
   sendSuccess(res, 200, "Service Desk Management System API is running");
 });
+
+app.use("/api/auth", authRoutes);
 
 // 3. Catch unknown routes (404) & handle all errors centrally (must be last)
 app.use(notFoundHandler);
