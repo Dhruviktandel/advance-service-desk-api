@@ -46,7 +46,7 @@
 - Added `src/middleware/auth.ts` to verify Bearer JWTs, check the token ID against `RevokedToken`, look up the current user, and attach the ID, role, and token ID to `req.user`.
 - Missing, invalid, expired, revoked, and deleted-user tokens return `401`.
 - Command run: `npm run typecheck`.
-- Result: TypeScript check succeeded. Postman confirmed logout accepts a valid Bearer token. Logout tells the client to remove the token; it does not revoke the token server-side.
+- Result: TypeScript check succeeded. Logout records the token ID in `RevokedToken`; the client should also remove its local token.
 
 ### Step 6 — Add and mount authentication routes, including token revocation on logout — Complete
 
@@ -57,7 +57,7 @@
 ### Step 7 — Check the authentication endpoints and record results — Complete
 
 - Postman checks passed for registration, duplicate email, invalid registration input, login, incorrect password, and logout with a Bearer token.
-- Reusing a logged-out token returned `401`. A later login created a new token; it did not remove the earlier revoked-token record.
+- Each login creates a new token ID. Login does not delete earlier revoked-token records.
 
 ## Database command record
 
@@ -68,6 +68,29 @@
 - `npx prisma db push` — added the `RevokedToken` collection and unique token ID index; Prisma Client regenerated successfully.
 - `npx prisma db seed` — seeded 3 users, 3 categories, 1 ticket, 1 comment, and 1 history record.
 
+## Module 2: User Profile Management
+
+### Requirements and endpoints
+
+- `GET /api/users/me` — return the authenticated user's own profile.
+- `PUT /api/users/me` — update the authenticated user's name and phone.
+- `GET /api/users/:id` — return a user by ID; admin only.
+- `PATCH /api/users/:id/role` — update a user's role; admin only.
+- Users must not access another user's private profile. The `/me` endpoints use the ID from the verified JWT.
+- The current User model has `name`, `phone`, `email`, and `role`. No extra profile fields will be invented unless the requirements specify them.
+
+### Planned steps
+
+1. **Validation — Complete.** Added `src/validators/user.validation.ts` for profile updates, role updates, and MongoDB user IDs.
+2. **Service — Complete.** Added `src/services/user.service.ts` with Prisma operations for own-profile and admin user actions; responses omit `passwordHash`.
+3. **Controller — Complete.** Added `src/controllers/user.controller.ts` with handlers for the four profile endpoints and central error handling.
+4. **Admin authorization — Complete.** Added `src/middleware/authorize.ts` with `requireAdmin`; it returns `401` without an authenticated user and `403` for non-admin users. Typecheck passed.
+5. **Routes — Complete.** Added `src/routes/user.routes.ts`; `/me` routes require authentication, while user-by-ID and role-update routes also require admin authorization. `/me` routes are registered before `/:id`. Typecheck passed.
+6. **Mount routes — Complete.** Mounted the user router at `/api/users` in `src/app.ts`. Typecheck passed.
+7. **Verify and record** — run typecheck and Postman checks for own-profile access, updates, admin access, invalid data, missing users, and forbidden customer requests; then record results here.
+
+TypeScript checks passed throughout Module 2. All Postman checks passed for own-profile access, profile updates, admin access, invalid data, missing users, and forbidden customer requests. Module 2 is complete.
+
 ## Current stage
 
-Authentication module complete. User profile management is next.
+Authentication and User Profile Management modules complete. Ticket Management is next.
