@@ -91,6 +91,29 @@
 
 TypeScript checks passed throughout Module 2. All Postman checks passed for own-profile access, profile updates, admin access, invalid data, missing users, and forbidden customer requests. Module 2 is complete.
 
+## Module 3: Ticket Management
+
+### Requirements and access rules
+
+- Implement `POST /api/tickets`, `GET /api/tickets`, `GET /api/tickets/:id`, `PUT /api/tickets/:id`, and `DELETE /api/tickets/:id`.
+- Support status and priority filters, subject search, and pagination.
+- Customers can create tickets and can list, view, update, or delete only tickets they created.
+- Admins can list all tickets and view, update, or delete any ticket. Ticket creation is customer-only.
+- Agents use the separate assigned-ticket and status/history endpoints in Module 6.
+- The customer ID comes from the authenticated request. The referenced category must exist.
+
+### Steps completed
+
+1. **Validation — Complete.** Added `src/validators/ticket.validation.ts`.
+2. **Service — Complete.** Added `src/services/ticket.service.ts` with customer ownership and admin access rules.
+3. **Controller — Complete.** Added `src/controllers/ticket.controller.ts` for CRUD and pagination responses.
+4. **Authorization — Complete.** Customers are limited to their own tickets; admins can access all; agent access is reserved for Module 6.
+5. **Routes — Complete.** Added authenticated routes in `src/routes/ticket.routes.ts`.
+6. **Mount routes — Complete.** Mounted routes at `/api/tickets` in `src/app.ts`.
+7. **Verify — Complete.** Typecheck and Postman checks passed for CRUD, access rules, filters, search, pagination, invalid data, and missing tickets.
+
+Module 3 is complete. Agent assigned-ticket access and status history actions remain for Module 6.
+
 ## Current stage
 
-Authentication and User Profile Management modules complete. Ticket Management is next.
+Authentication, User Profile Management, and Ticket Management modules complete. Module 4 is next.
