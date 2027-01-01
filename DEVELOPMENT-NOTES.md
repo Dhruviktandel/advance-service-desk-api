@@ -117,3 +117,40 @@ Module 3 is complete. Agent assigned-ticket access and status history actions re
 ## Current stage
 
 Authentication, User Profile Management, and Ticket Management modules complete. Module 4 is next.
+
+## Module 5: Ticket Comments & Communication
+
+### Requirements and access rules
+
+- Implement `POST /api/tickets/:id/comments`, `GET /api/tickets/:id/comments`, `PUT /api/comments/:id`, and `DELETE /api/comments/:id`.
+- Customers can comment on their own tickets, agents on assigned tickets, and admins on any ticket.
+- Agents and admins can add internal comments. Customers cannot add or receive them.
+- Users can update or delete only their own comments, and only while they can still access the ticket.
+- The user ID comes from the authenticated request.
+- `requireAdmin` is not used; ticket and comment ownership checks are in the service.
+
+### Steps completed
+
+1. **Validation — Complete.** Added `src/validators/comment.validation.ts`.
+2. **Service — Complete.** Added `src/services/comment.service.ts` with ticket access, internal comment, and ownership rules.
+3. **Controller — Complete.** Added `src/controllers/comment.controller.ts`.
+4. **Ticket routes — Complete.** Added authenticated comment create and list routes in `src/routes/ticket.routes.ts`.
+5. **Comment routes — Complete.** Added `src/routes/comment.routes.ts` for update and delete.
+6. **Mount routes — Complete.** Mounted comment routes at `/api/comments` in `src/app.ts`.
+7. **Verify — Complete.** Postman checks below passed.
+
+### Postman checks
+
+- Add, list, update, and delete a comment successfully.
+- Customer sending `isInternal: true` returns `403`.
+- Customer comment list contains no internal comments.
+- Empty message or invalid ID returns `400`.
+- Updating or deleting another user's public comment returns `403`.
+- Another customer or an unassigned agent gets `404`.
+- Request without a token returns `401`.
+
+Until Module 6, set `assignedAgentId` in the database to test agent access.
+
+## Current stage
+
+Modules 1, 2, 3, and 5 are complete. Module 4 (Ticket Category Management) is next.
