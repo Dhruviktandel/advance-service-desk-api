@@ -114,9 +114,26 @@ TypeScript checks passed throughout Module 2. All Postman checks passed for own-
 
 Module 3 is complete. Agent assigned-ticket access and status history actions remain for Module 6.
 
-## Current stage
+## Module 4: Ticket Category Management
 
-Authentication, User Profile Management, and Ticket Management modules complete. Module 4 is next.
+### Requirements and access rules
+
+- Implement `POST /api/categories`, `GET /api/categories`, `GET /api/categories/:id`, `PUT /api/categories/:id`, and `DELETE /api/categories/:id`.
+- Any authenticated user can list categories and view one category by ID.
+- Only admins can create, update, or delete categories.
+- Category names are required and must be unique.
+- A category with tickets cannot be deleted.
+
+### Steps completed
+
+1. **Validation — Complete.** Added `src/validators/category.validation.ts` for category names and MongoDB category IDs.
+2. **Service — Complete.** Added `src/services/category.service.ts` for create, list, get by ID, update, and delete operations. It checks duplicate names, missing categories, and categories that still have tickets.
+3. **Controller — Complete.** Added `src/controllers/category.controller.ts` with request validation and success responses.
+4. **Routes — Complete.** Added `src/routes/category.routes.ts`; read routes require authentication, and write routes require admin access.
+5. **Mount routes — Complete.** Mounted category routes at `/api/categories` in `src/app.ts`.
+6. **Verify — Complete.** Typecheck and Postman checks passed for category listing, get by ID, create, update, delete, access control, duplicate names, invalid IDs, missing categories, and deleting a category with tickets.
+
+Module 4 is complete.
 
 ## Module 5: Ticket Comments & Communication
 
@@ -153,4 +170,4 @@ Until Module 6, set `assignedAgentId` in the database to test agent access.
 
 ## Current stage
 
-Modules 1, 2, 3, and 5 are complete. Module 4 (Ticket Category Management) is next.
+Modules 1, 2, 3, 4, and 5 are complete. Module 6 is next.

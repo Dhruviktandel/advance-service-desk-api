@@ -6,6 +6,7 @@ import userRoutes from "./routes/user.routes";
 import { sendSuccess } from "./utils/response";
 import ticketRoutes from "./routes/ticket.routes";
 import commentRoutes from "./routes/comment.routes";
+import categoryRoutes from "./routes/category.routes";
 
 const app: Application = express();
 
@@ -22,6 +23,7 @@ app.use("/api/auth", authRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/tickets", ticketRoutes);
 app.use("/api/comments", commentRoutes);
+app.use("/api/categories", categoryRoutes);
 
 // 3. Catch unknown routes (404) & handle all errors centrally (must be last)
 app.use(notFoundHandler);
