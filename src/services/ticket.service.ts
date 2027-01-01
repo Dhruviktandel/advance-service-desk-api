@@ -3,13 +3,35 @@ import { prisma } from "../config/prisma";
 import { AppError } from "../utils/AppError";
 import type {
   CreateTicketInput,
+  AssignTicketInput,
   ListTicketsQuery,
   UpdateTicketInput,
+  UpdateTicketStatusInput,
 } from "../validators/ticket.validation";
 
 type CurrentUser = {
   id: string;
   role: UserRole;
+};
+
+const getTicketForHistory = async (
+  ticketId: string,
+  currentUser: CurrentUser,
+) => {
+  const ticket = await prisma.ticket.findUnique({ where: { id: ticketId } });
+
+  if (!ticket) {
+    throw new AppError("Ticket not found", 404);
+  }
+
+  if (
+    (currentUser.role === "customer" && ticket.customerId !== currentUser.id) ||
+    (currentUser.role === "agent" && ticket.assignedAgentId !== currentUser.id)
+  ) {
+    throw new AppError("Ticket not found", 404);
+  }
+
+  return ticket;
 };
 
 export const createTicket = async (
@@ -124,5 +146,124 @@ export const deleteTicket = async (
 
   return prisma.ticket.delete({
     where: { id: ticket.id },
+  });
+};
+
+export const listAssignedTickets = async (currentUser: CurrentUser) => {
+  if (currentUser.role !== "agent") {
+    throw new AppError("Only agents can use this endpoint", 403);
+  }
+
+  return prisma.ticket.findMany({
+    where: { assignedAgentId: currentUser.id },
+    orderBy: { createdAt: "desc" },
+  });
+};
+
+export const getAssignedTicket = async (
+  ticketId: string,
+  currentUser: CurrentUser,
+) => {
+  if (currentUser.role !== "agent") {
+    throw new AppError("Only agents can use this endpoint", 403);
+  }
+
+  const ticket = await prisma.ticket.findUnique({ where: { id: ticketId } });
+
+  if (!ticket || ticket.assignedAgentId !== currentUser.id) {
+    throw new AppError("Ticket not found", 404);
+  }
+
+  return ticket;
+};
+
+export const updateTicketStatus = async (
+  ticketId: string,
+  currentUser: CurrentUser,
+  input: UpdateTicketStatusInput,
+) => {
+  if (currentUser.role === "customer") {
+    throw new AppError("Customers cannot change ticket status", 403);
+  }
+
+  const ticket = await prisma.ticket.findUnique({ where: { id: ticketId } });
+
+  if (!ticket) {
+    throw new AppError("Ticket not found", 404);
+  }
+
+  if (
+    currentUser.role === "agent" &&
+    ticket.assignedAgentId !== currentUser.id
+  ) {
+    throw new AppError("Ticket not found", 404);
+  }
+
+  if (ticket.status === input.status) {
+    return ticket;
+  }
+
+  const [updatedTicket] = await prisma.$transaction([
+    prisma.ticket.update({
+      where: { id: ticketId },
+      data: { status: input.status },
+    }),
+    prisma.ticketHistory.create({
+      data: {
+        ticketId,
+        changedById: currentUser.id,
+        previousStatus: ticket.status,
+        newStatus: input.status,
+      },
+    }),
+  ]);
+
+  return updatedTicket;
+};
+
+export const getTicketHistory = async (
+  ticketId: string,
+  currentUser: CurrentUser,
+) => {
+  await getTicketForHistory(ticketId, currentUser);
+
+  return prisma.ticketHistory.findMany({
+    where: { ticketId },
+    include: {
+      changedBy: {
+        select: { id: true, name: true, role: true },
+      },
+    },
+    orderBy: { changedAt: "asc" },
+  });
+};
+
+export const assignTicket = async (
+  ticketId: string,
+  currentUser: CurrentUser,
+  input: AssignTicketInput,
+) => {
+  if (currentUser.role !== "admin") {
+    throw new AppError("Admin access required", 403);
+  }
+
+  const ticket = await prisma.ticket.findUnique({ where: { id: ticketId } });
+
+  if (!ticket) {
+    throw new AppError("Ticket not found", 404);
+  }
+
+  const agent = await prisma.user.findUnique({
+    where: { id: input.assignedAgentId },
+    select: { id: true, role: true },
+  });
+
+  if (!agent || agent.role !== "agent") {
+    throw new AppError("Agent not found", 404);
+  }
+
+  return prisma.ticket.update({
+    where: { id: ticketId },
+    data: { assignedAgentId: agent.id },
   });
 };

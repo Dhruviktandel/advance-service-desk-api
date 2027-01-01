@@ -28,6 +28,14 @@ export const ticketIdParamsSchema = z.object({
   id: objectIdSchema,
 });
 
+export const updateTicketStatusSchema = z.object({
+  status: z.enum(["open", "in_progress", "resolved", "closed"]),
+});
+
+export const assignTicketSchema = z.object({
+  assignedAgentId: objectIdSchema,
+});
+
 export const listTicketsQuerySchema = z.object({
   status: z.enum(["open", "in_progress", "resolved", "closed"]).optional(),
   priority: z.enum(["low", "medium", "high"]).optional(),
@@ -38,4 +46,6 @@ export const listTicketsQuerySchema = z.object({
 
 export type CreateTicketInput = z.infer<typeof createTicketSchema>;
 export type UpdateTicketInput = z.infer<typeof updateTicketSchema>;
+export type UpdateTicketStatusInput = z.infer<typeof updateTicketStatusSchema>;
+export type AssignTicketInput = z.infer<typeof assignTicketSchema>;
 export type ListTicketsQuery = z.infer<typeof listTicketsQuerySchema>;

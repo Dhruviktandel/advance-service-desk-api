@@ -166,8 +166,41 @@ Module 4 is complete.
 - Another customer or an unassigned agent gets `404`.
 - Request without a token returns `401`.
 
-Until Module 6, set `assignedAgentId` in the database to test agent access.
+Agent access checks use a user whose role is `agent` and a ticket assigned to that user.
+
+## Module 6: Agent Tickets and Status History
+
+### Requirements and access rules
+
+- `PATCH /api/tickets/:id/assign` assigns a valid agent to a ticket; admin only.
+- `PATCH /api/tickets/:id/status` lets an agent change the status of an assigned ticket or an admin change the status of any ticket. Customers cannot use this action.
+- `GET /api/agents/me/tickets` lists tickets assigned to the authenticated agent.
+- `GET /api/tickets/:id/history` returns history to the ticket's customer, an agent assigned to it, or an admin.
+- Record each status change in `TicketHistory` with the ticket, the user who made the change, and the status change details supported by the schema.
+- Use the authenticated user's ID when recording status changes.
+
+### Steps completed
+
+1. **Review existing ticket/history structure — Complete.** Prisma already had agent assignment and status history fields; no schema change was needed.
+2. **Validation — Complete.** Updated `src/validators/ticket.validation.ts` for assignment input and allowed status values.
+3. **Service — Complete.** Updated `src/services/ticket.service.ts` for agent assignment, assigned-ticket listing, role-based status updates, and history reads.
+4. **Controller — Complete.** Updated `src/controllers/ticket.controller.ts` for assignment, assigned-ticket listing, status changes, and history.
+5. **Routes — Complete.** Updated `src/routes/ticket.routes.ts` for assignment, status, and history. Added `src/routes/agent.routes.ts` for `/me/tickets` and mounted it in `src/app.ts` at `/api/agents`.
+6. **Verify — Complete.** Typecheck and Postman checks passed for assignment, assigned-ticket listing, agent/admin status access, customer denial, and history access.
+
+### Files in this module
+
+- **Update 6 existing files:** `DEVELOPMENT-NOTES.md`, `src/validators/ticket.validation.ts`, `src/services/ticket.service.ts`, `src/controllers/ticket.controller.ts`, `src/routes/ticket.routes.ts`, and `src/app.ts`.
+- **Create 1 file:** `src/routes/agent.routes.ts`.
+
+### Postman checks
+
+- Admin assigned a ticket to a user with the `agent` role.
+- The agent's assigned-ticket list returned the assigned ticket.
+- The assigned agent and an admin could change ticket status; the status change appeared in ticket history.
+- A non-admin could not assign a ticket, an unassigned agent could not change its status, and a customer could not change status.
+- Ticket history access followed ticket ownership and assignment rules.
 
 ## Current stage
 
-Modules 1, 2, 3, 4, and 5 are complete. Module 6 is next.
+Modules 1, 2, 3, 4, 5, and 6 are complete.
